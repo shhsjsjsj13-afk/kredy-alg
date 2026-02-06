@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كناش DZ | الاحترافي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #0f172a; color: white; }
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+        }
+        .btn-premium {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn-premium:active { transform: scale(0.95); }
+        .hidden-content { display: none; }
+        .input-dark {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s;
+        }
+        .input-dark:focus { border-color: #3b82f6; background: rgba(255, 255, 255, 0.12); outline: none; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center p-6 bg-[#0f172a]">
+        <div class="glass-card p-8 w-full max-w-sm text-center">
+            <div class="w-20 h-20 bg-blue-600/20 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <span class="text-4xl">💎</span>
+            </div>
+            <h2 class="text-2xl font-black mb-2 tracking-tight">تفعيل النسخة المميزة</h2>
+            <p class="text-gray-400 text-sm mb-6">مرحباً بك في مستقبل إدارة الديون</p>
+            
+            <div class="mb-6">
+                <p class="text-xs text-blue-400 font-bold mb-2 uppercase">معرف الجهاز الخاص بك</p>
+                <div id="deviceId" class="bg-black/30 p-4 rounded-2xl font-mono text-2xl text-white border border-white/5"></div>
+            </div>
+
+            <input type="text" id="activationCode" class="input-dark w-full p-4 rounded-2xl mb-4 text-center font-bold text-xl" placeholder="أدخل كود التفعيل">
+            
+            <button onclick="checkActivation()" class="btn-premium w-full text-white font-bold py-4 rounded-2xl text-lg mb-4">
+                تفعيل الآن
+            </button>
+            
+            <button onclick="sendToOwner()" class="text-gray-400 hover:text-white text-sm transition-colors">
+                طلب مفتاح الترخيص 💳
+            </button>
+        </div>
+    </div>
+
+    <div id="appContent" class="hidden-content animate-in fade-in duration-700">
+        <div class="p-6 text-center">
+            <div class="flex justify-between items-center mb-8">
+                <span class="bg-blue-600/20 text-blue-400 px-4 py-1 rounded-full text-xs font-bold">نسخة PRO</span>
+                <button onclick="localStorage.clear(); location.reload();" class="text-gray-500 text-xs">خروج</button>
+            </div>
+            <h1 class="text-gray-400 text-sm font-bold mb-1 uppercase tracking-widest">إجمالي الديون المعلقة</h1>
+            <p id="totalDebt" class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">0 دج</p>
+        </div>
+
+        <div class="max-w-md mx-auto px-6">
+            <div class="glass-card p-6 mb-8">
+                <div class="space-y-3">
+                    <input type="text" id="custName" class="input-dark w-full p-4 rounded-xl" placeholder="اسم الزبون">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" id="custAmount" class="input-dark w-full p-4 rounded-xl" placeholder="المبلغ">
+                        <input type="number" id="custPhone" class="input-dark w-full p-4 rounded-xl" placeholder="الهاتف">
+                    </div>
+                    <button onclick="addDebt()" class="btn-premium w-full text-white font-bold py-4 rounded-xl mt-2">
+                        + إضافة للدائرة
+                    </button>
+                </div>
+            </div>
+
+            <h3 class="font-bold mb-4 flex items-center text-gray-300">
+                <span class="w-2 h-2 bg-blue-500 rounded-full ml-2"></span> قائمة الديون الحالية
+            </h3>
+            <div id="debtList" class="space-y-4 pb-20"></div>
+        </div>
+    </div>
+
+    <script>
+        let deviceIdentifier = localStorage.getItem('device_id') || (Math.floor(Math.random() * 900000) + 100000);
+        localStorage.setItem('device_id', deviceIdentifier);
+        document.getElementById('deviceId').innerText = deviceIdentifier;
+
+        window.onload = function() {
+            if(localStorage.getItem('isActivated') === 'true') { showApp(); }
+        }
+
+        function checkActivation() {
+            const input = document.getElementById('activationCode').value;
+            const id = parseInt(deviceIdentifier);
+            const correctCode = (id * 3) + 1234; 
+
+            if(input == correctCode) {
+                localStorage.setItem('isActivated', 'true');
+                showApp();
+            } else {
+                alert("❌ كود التفعيل خاطئ!");
+            }
+        }
+
+        function sendToOwner() {
+            window.open(`https://wa.me/213561860728?text=${encodeURIComponent('أريد شراء كود تفعيل للنسخة الاحترافية، رقم جهازي: ' + deviceIdentifier)}`);
+        }
+
+        function showApp() {
+            document.getElementById('lockScreen').style.display = 'none';
+            document.getElementById('appContent').classList.remove('hidden-content');
+            updateUI();
+        }
+
+        let debts = JSON.parse(localStorage.getItem('dz_kredy_data')) || [];
+        function updateUI() {
+            const list = document.getElementById('debtList');
+            const totalDisplay = document.getElementById('totalDebt');
+            list.innerHTML = ''; let total = 0;
+            debts.forEach((d, i) => {
+                total += parseFloat(d.amount);
+                list.innerHTML += `
+                <div class="glass-card p-5 flex justify-between items-center border-r-4 border-r-blue-500">
+                    <div>
+                        <p class="text-gray-400 text-xs mb-1">زبون</p>
+                        <p class="font-bold text-lg">${d.name}</p>
+                        <p class="text-blue-400 font-black">${d.amount} دج</p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <button onclick="remind('${d.phone}', '${d.amount}', '${d.name}')" class="bg-green-500/20 text-green-400 p-2 rounded-lg text-xs font-bold border border-green-500/30">واتساب</button>
+                        <button onclick="deleteDebt(${i})" class="bg-red-500/10 text-red-400 p-2 rounded-lg text-xs font-bold">حذف</button>
+                    </div>
+                </div>`;
+            });
+            totalDisplay.innerText = total.toLocaleString() + " دج";
+            localStorage.setItem('dz_kredy_data', JSON.stringify(debts));
+        }
+
+        function addDebt() {
+            const name = document.getElementById('custName').value;
+            const amount = document.getElementById('custAmount').value;
+            const phone = document.getElementById('custPhone').value;
+            if(name && amount) {
+                debts.push({name, amount, phone});
+                document.getElementById('custName').value = '';
+                document.getElementById('custAmount').value = '';
+                updateUI();
+            }
+        }
+
+        function deleteDebt(index) {
+            if(confirm('هل تم تسديد هذا الدين؟')) {
+                debts.splice(index, 1);
+                updateUI();
+            }
+        }
+
+        function remind(p, a, n) {
+            const msg = `السلام عليكم ${n}، نذكركم بوجود دين عالق قدره ${a} دج. شكراً لتفهمكم.`;
+            window.open(`https://wa.me/213${p.substring(1)}?text=${encodeURIComponent(msg)}`);
+        }
+    </script>
+</body>
+</html>
